@@ -209,7 +209,7 @@ def cmd_check_set(args):
         return 1
     print(f"push-guard: check-set: every commit in the set matches "
           f"the authorized scope ({', '.join(args.scope)}) -- the "
-          f"set is confirmed; declare, then push")
+          f"set is confirmed; the set stands undeclared")
     return 0
 
 
@@ -367,9 +367,9 @@ def adjudicate_main(cwd, local_sha, remote_sha):
         names = "; ".join(f"{s[:12]} {sub}" for s, sub in commits)
         return refuse(
             f"no declaration on file — every commit this push "
-            f"carries to main is undeclared: {names}; remedy: run "
-            f"push_guard.py declare, read its enumeration, then push "
-            f"again")
+            f"carries to main is undeclared: {names}; the missing "
+            f"state is a declaration (push_guard.py declare files it "
+            f"and enumerates the set)")
     if decl_state == "unreadable":
         return refuse("the declaration on file is unreadable; "
                       "remedy: run push_guard.py declare again")
@@ -393,8 +393,8 @@ def adjudicate_main(cwd, local_sha, remote_sha):
         parts.append("declared commit(s) not in this push: "
                      + ", ".join(s[:12] for s in sorted(extra)))
     return refuse("; ".join(parts)
-                  + "; remedy: run push_guard.py declare, read its "
-                    "enumeration, then push again")
+                  + "; the missing state is a declaration (push_guard.py "
+                    "declare files it and enumerates the set)")
 
 
 def cmd_hook(args):
