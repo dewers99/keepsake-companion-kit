@@ -26,6 +26,18 @@ Verbs:
              exact declared-set match required; the declaration is
              consumed on a pass and the adjudication logged.
              Other refs: enumerated, printed, passed ungated.
+  self-check the callable adjudication (ticket
+             push-guard-unadjudicated-landings-2026-11-30, dec-002):
+             fetch origin, adjudicate origin/main..HEAD against the
+             standing declaration through the hook's own comparison
+             (adjudicate_main — one implementation, two callers),
+             and record the verdict in push-guard.log in the hook's
+             record form. The guard's VM form: the VM's git wrapper
+             forces hooks off, so no hook ever adjudicates a VM
+             push; bank.py runs this verb after declare and before
+             every push. A pass does NOT consume the declaration —
+             the push it precedes may still meet the real hook,
+             which consumes it there. Exit 1 on any mismatch.
   worktree   ensure the repo's standing filing worktree (the sibling
              <clone>-wt) exists, is clean, and sits at origin/main;
              print its HEAD and ahead count as the receipt.
@@ -242,8 +254,14 @@ def enumerate_other_ref(cwd, local_ref, local_sha, remote_sha):
               "passes ungated)")
 
 
-def adjudicate_main(cwd, local_sha, remote_sha):
-    """Adjudicate the main ref line. Returns an exit code."""
+def adjudicate_main(cwd, local_sha, remote_sha, consume=True):
+    """Adjudicate the main ref line. Returns an exit code.
+
+    One implementation, two callers: the pre-push hook (consume —
+    a pass spends the single-use declaration) and the self-check
+    verb (no consume — its adjudication precedes a push that may
+    still meet the real hook, which spends the declaration then).
+    """
     override = os.environ.get("PUSH_GUARD_OVERRIDE") == "1"
     reason = os.environ.get("PUSH_GUARD_OVERRIDE_REASON", "").strip()
 
@@ -336,13 +354,19 @@ def adjudicate_main(cwd, local_sha, remote_sha):
             decl_state = "unreadable"
     if decl_state == "live" and set(decl.get("shas", [])) == \
             {s for s, _ in commits}:
-        decl_path.unlink()
+        if consume:
+            decl_path.unlink()
         log_event(cwd, {"kind": "adjudication", "ref": MAIN_REF,
                         "verdict": "pass",
                         "shas": [s for s, _ in commits],
                         "checkout": decl.get("checkout")})
-        print("push-guard: carried set matches the declaration "
-              "exactly; declaration consumed; push passes")
+        if consume:
+            print("push-guard: carried set matches the declaration "
+                  "exactly; declaration consumed; push passes")
+        else:
+            print("push-guard: carried set matches the declaration "
+                  "exactly; adjudication recorded; the declaration "
+                  "stands for the push")
         return 0
 
     # No exact declaration match: the named override is the only
@@ -424,6 +448,46 @@ def cmd_hook(args):
               f"push ({exc}); the push passes ungated", file=sys.stderr)
         return 0
     return 0
+
+
+# ------------------------------------------------------------ self-check
+
+def cmd_self_check(args):
+    """The pre-push self-check (ticket
+    push-guard-unadjudicated-landings-2026-11-30, dec-002): the
+    guard's VM form. The VM's git wrapper forces hooks off at the
+    runtime level, so no pre-push hook ever adjudicates a VM
+    push, and a declaration written on the VM is never consumed —
+    declared is not adjudicated (the w-1378 determination). This
+    verb adjudicates the pending push set — origin/main..HEAD in
+    the cwd clone — against the standing declaration through the
+    hook's own comparison (adjudicate_main: one implementation,
+    two callers) and records the verdict in push-guard.log in the
+    hook's record form, so the adjudication is durable evidence
+    and reconcile counts the set as adjudicated. Exit 1 on any
+    mismatch, exactly as the hook refuses. A pass does not
+    consume the declaration: the push this precedes may still
+    meet the real hook (the laptop route), which adjudicates
+    again and consumes it there."""
+    cwd = Path.cwd()
+    r = git("fetch", "origin", cwd=cwd)
+    if r.returncode != 0:
+        print(f"push-guard: self-check: git fetch origin failed: "
+              f"{r.stderr.strip()[:300]}", file=sys.stderr)
+        return 1
+    origin = git("rev-parse", "origin/main", cwd=cwd)
+    if origin.returncode != 0:
+        print("push-guard: self-check: origin/main does not "
+              "resolve in this clone; nothing to adjudicate "
+              "against", file=sys.stderr)
+        return 1
+    head = git("rev-parse", "HEAD", cwd=cwd)
+    if head.returncode != 0:
+        print("push-guard: self-check: HEAD does not resolve in "
+              "this clone", file=sys.stderr)
+        return 1
+    return adjudicate_main(cwd, head.stdout.strip(),
+                           origin.stdout.strip(), consume=False)
 
 
 # --------------------------------------------------------------- worktree
@@ -534,7 +598,7 @@ def cmd_reconcile(args):
 def main():
     ap = argparse.ArgumentParser(
         description="The push guard: declare / check-set / hook / "
-                    "worktree / reconcile (ticket "
+                    "self-check / worktree / reconcile (ticket "
                     "push-guard-prevention).")
     sub = ap.add_subparsers(dest="verb", required=True)
     sub.add_parser("declare", help="print origin/main..HEAD and write "
@@ -548,6 +612,10 @@ def main():
                          "one term. Repeatable.")
     sub.add_parser("hook", help="the pre-push adjudicator (ref lines "
                                 "on stdin)")
+    sub.add_parser("self-check", help="adjudicate origin/main..HEAD "
+                                      "against the standing "
+                                      "declaration and record the "
+                                      "verdict (the guard's VM form)")
     sub.add_parser("worktree", help="ensure the standing filing "
                                     "worktree is clean at origin/main")
     rec = sub.add_parser("reconcile", help="name unadjudicated "
@@ -557,6 +625,7 @@ def main():
                      help="write the watermark at origin/main")
     args = ap.parse_args()
     return {"declare": cmd_declare, "hook": cmd_hook,
+            "self-check": cmd_self_check,
             "worktree": cmd_worktree,
             "reconcile": cmd_reconcile,
             "check-set": cmd_check_set}[args.verb](args)
