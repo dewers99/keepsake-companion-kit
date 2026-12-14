@@ -1,6 +1,6 @@
 # capture-and-wrap-up skill
 
-**Version:** 1.0.0
+**Version:** 1.1.0
 **Description:** Keeping the day while it's happening and settling it afterward — moment capture, the wrap-up conversation, the archiving checklist, and after-the-fact entry for days that were never planned.
 
 ## When to use

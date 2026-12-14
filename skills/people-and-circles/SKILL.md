@@ -1,6 +1,6 @@
 # people-and-circles skill
 
-**Version:** 1.0.0
+**Version:** 1.1.0
 **Description:** The people registry — adding people and pets, names and aliases, the user's circles, per-person resurfacing settings, quiet dates, and recording a passing with care.
 
 ## When to use

@@ -19,13 +19,59 @@ file, an index, and one folder per event — in a place *you* choose
 can read and write files where your journal lives. The matrix
 below is the honest summary; the per-platform notes follow it.
 
+## Which setup are you getting? Three honest levels
+
+Platforms differ in one thing that matters: whether your companion can
+keep its own files. That decides what the kit can promise you. Find your
+tool in one of these three levels — the per-platform guides below say
+which one you're in.
+
+**Keeps its own files** — Muse AI, Cursor / coding agents, Claude Code.
+Your companion reads and writes real files you own, so your journal stay current,
+the pending list can be checked by the kit's own script, and scheduled
+checks can leave a stamp you can audit. This is the full kit.
+
+**Remembers you; you keep the files** — ChatGPT (Projects), Claude
+(Projects and Cowork), Google Gemini (skills), Microsoft Copilot. Your
+companion keeps its persona and remembers you between chats, and most
+of these tools can now run a scheduled prompt — but it cannot write
+your journal itself. You carry the files: it hands you updated text, you save
+it. A scheduled run can remind; it cannot file, stamp, or enforce. It
+is a trigger, not a guarantee.
+
+**Session by session** — any other tool, or paste-in use anywhere. The
+companion works fully inside the conversation; continuity is what you
+bring back next time. Nothing is promised between sessions, and the
+companion will say so plainly.
+
+**The honest promise, on every level:** the kit's rules of conduct are
+the same everywhere. What changes is bookkeeping. Where files are
+writable, follow-ups, update checks, and stamps are mechanical and
+auditable. Where they aren't, the same jobs run on a pending list
+checked at calm moments, and the companion never pretends a save, a
+check, or a reminder happened when it didn't.
+
+**Follow-ups and checks run on a pending list.** Anything waiting on a
+calm moment — a follow-up question, an unanswered offer, the next
+update check, the feedback offer — goes on one pending list with a due
+date. At a calm contact, due items surface as one line total, at most
+twice per item, then they rest. Where your tool can run code, the
+included `scripts/pending.py` (standalone, no account, nothing to
+install beyond Python 3) scans the list and stamps update checks, so
+they don't depend on the companion remembering to look. Where it
+can't, the companion checks the list itself at calm moments. A
+scheduled task, where your tool offers one, is a welcome nudge to run
+that check — the pending list is the check.
+
+---
+
 | Platform | Persona persists? | Can the keeper save your journal? | Saved as… |
 |---|---|---|---|
 | Muse AI | Per the platform's own capabilities | Where your Muse setup supports file storage you control | Files in your chosen place |
 | ChatGPT (Projects) | Yes, inside the project | Uploads are read-mostly; the keeper gives you updated files to keep | Files you download and store yourself |
 | Claude (Projects) | Yes, inside the project | Project files persist with the project | Files in the project |
-| Google Gemini (Gems) | The Gem's instructions persist | No general file store for your journal | Text you copy out and keep |
-| Microsoft Copilot | No — re-attach each session | No standing file store | Text you copy out and keep |
+| Google Gemini (skills) | Yes, as a skill | No — skill files are user-managed; no journal file store | Text you copy out and keep |
+| Microsoft Copilot | Yes — custom instructions + saved memories | No — memory isn't a journal file store | Text you copy out and keep |
 | Cursor / coding agents | Yes — files in the workspace | Yes — full read/write in the project folder | Real files, in your workspace |
 | Any other AI tool | Varies | Varies — ask the companion what it can actually save | Varies |
 
@@ -65,44 +111,64 @@ means the keeper hands you revised files (the store, the index) to
 download and replace yourself. Context has limits too: very long
 projects can lose track of earlier details. Keep your journal files
 in the project current, and check your tool's docs for current
-limits.
+limits. ChatGPT's scheduled tasks can run a weekly prompt, but a task
+created inside a project can't read that project's files — a scheduled
+run can remind you a check is due; it cannot touch the journal.
 
 ## Claude
 
-Use **Projects**: create a project, upload the kit files to the
-project, and chat inside it.
+Claude splits by surface. **Classic Projects:** create a project,
+upload the kit files (`AGENT.md`, `skills/`, `templates/`) to the
+project, and chat inside it. **Cowork** (paid plans) adds scheduled
+tasks and account files. **Claude Code** works in a real folder —
+point it at your `Keepsake` folder's parent and it keeps the journal
+directly, like Cursor below.
 
-**Honest limits:** Project knowledge persists across conversations,
-but each conversation still has a context limit — long threads can
-drop earlier details. Uploaded files live with the project; whether
-the keeper can write new files into it depends on your surface and
-plan. Check your tool's docs for the current limits.
+**Honest limits:** In classic Projects, knowledge persists across
+conversations but is read-side; each conversation still has a context
+limit, and long threads can drop earlier details. Whether Cowork can
+write back into the same files your chats read depends on your surface
+and plan — check your tool's docs, and believe a journal save only
+when you can see the file.
 
 ## Google Gemini
 
-Use **Gems**: create a Gem, add the kit's instructions (`AGENT.md`
-content and the skills), and save it.
+Use **skills**: create a Gemini skill, put the kit's instructions
+(`AGENT.md` content and the skills) in it, and add the kit files you
+want it to carry — plain files, within Gemini's documented limits
+(skill files up to 100 MB; archives and GitHub files aren't supported,
+so add the files themselves, not a ZIP or a repo link). Invoke it by
+name (`/name`) when you want your keeper; skills can also auto-apply
+when a conversation matches and are stackable alongside other skills.
 
-**Honest limits:** A Gem keeps its instructions across sessions,
-but Gemini offers no general file store for a journal — the keeper
-will work from what you paste in and hand you updated journal text
-to keep in your own folder. File handling varies by version and
-surface (app vs. web). Check your tool's docs — or ask the
-companion what it can actually save.
+**Already installed as a Gem?** Google is retiring Gems: on personal
+accounts they're read-only now and are removed December 17, 2026,
+auto-transitioning to skills. When yours transitions, check the resulting
+skill still carries the kit's instructions and files — if anything's
+missing, add it back from your kit download.
+
+**Honest limits:** The skill keeps its instructions across sessions,
+but its files are user-managed and Gemini offers no general file store
+for a journal — the keeper will work from what you paste in and hand
+you updated journal text to keep in your own folder. Gemini's
+scheduled prompts can remind you a check is due; they cannot write
+the journal.
 
 ## Microsoft Copilot
 
-Copilot chats don't keep a standing persona — **you'll need to
-re-attach the kit each session.** Paste `AGENT.md` plus the skills
-you want at the start of the conversation, then go. Keep your
-journal folder yourself, and paste in the store and index at the
-start of a session so the keeper is working from your real journal,
-not a fresh memory.
+Copilot now keeps **custom instructions and saved memories on
+personal accounts**: put the kit's standing instructions in custom
+instructions where your surface allows, and attach `AGENT.md` plus
+the skills you want for the full library. Scheduled tasks are rolling
+out to personal accounts (plan-dependent) and can nudge a weekly
+check. Keep your journal folder yourself, and paste in the store and
+index at the start of a session so the keeper is working from your
+real journal, not a fresh memory.
 
-**Honest limits:** No standing persona, no persistent memory of
-your journal between sessions, and no file store. Everything the
-keeper "remembers" is what you bring to the session. It works —
-the journal just lives with you, and the keeper visits it.
+**Honest limits:** Memory remembers you; it is not a journal. Copilot
+still has no file store for your `Keepsake` folder — everything the
+keeper records, you save. It works — the journal lives with you, and
+the keeper visits it, now remembering the way.
 
 ## Cursor / coding agents
 
@@ -148,6 +214,14 @@ The kit never updates itself silently, and never nags.
 
 Your journal is never part of an update: the kit's files change,
 your `Keepsake` folder doesn't. Updates never touch your records.
+
+**How the check fires:** the due date lives on the pending list.
+Where your tool offers scheduled tasks (ChatGPT, Claude on paid
+plans, Gemini, Copilot as it rolls out, Muse), one weekly task can
+nudge the check; everywhere else it surfaces at your next calm
+contact. A check that finds no update stays silent and stamps the
+record where files are writable; where they aren't, the keeper hands
+you the stamp line to keep. Updates surface only when one exists.
 
 ## Feedback
 

@@ -1,6 +1,6 @@
 # event-planning skill
 
-**Version:** 1.0.0
+**Version:** 1.1.0
 **Description:** The front half of an event's life — shaping a gathering, trip, outing, or milestone in the journal before it happens, with its people, place, packing, and plan.
 
 ## When to use
@@ -49,6 +49,40 @@ record.
    done: capture during the day and the wrap-up afterward belong to
    `capture-and-wrap-up`.
 
+## Dates are computed, never felt
+
+Planning lives in dates, and dates are where a keeper is most
+likely to misspeak with complete confidence — a relative word
+("tomorrow", "next week") produced from feel instead of worked
+out from the calendar. The discipline:
+
+- **Anchor first.** Before any date statement, establish today's
+  date as your platform reports it. Every relative word hangs
+  off that anchor, and the anchor is re-established each
+  conversation, never carried over from an earlier day's chat.
+- **Compute, don't intuit.** A weekday name, a relative day, a
+  countdown ("two weeks to go") — each is an arithmetic result.
+  Work it out from the anchor and the event's date, step by
+  step, before saying it. Where your platform offers a way to
+  check a weekday or a date difference, use it; a weekday is
+  never named from feel.
+- **Absolute leads, relative follows.** In itineraries, packing
+  lists, and the event README, the full date leads ("Saturday,
+  October 31"); a relative phrase may follow only when it has
+  been computed. The same order holds in conversation whenever
+  the date carries weight — a departure, a deadline, a booking
+  window.
+- **The plan's dates are not today.** A trip plan holds many
+  dates at once, and none of them is the anchor. When a plan
+  spans days, say which date each relative word hangs off
+  ("the day before you leave — Friday the 30th") instead of
+  letting "tomorrow" float between the plan's calendar and the
+  real one.
+- **A correction re-derives the whole plan.** A date slip
+  rarely travels alone. When one is caught, recompute every
+  other relative statement in the same plan before continuing,
+  and log the correction like any other plan change.
+
 ## The separability discipline
 
 Planning in this kit works only with the journal's own materials:
@@ -67,8 +101,8 @@ in the event folder instead.
 A growing event record the user can see take shape: the plan in
 the event's README (from `templates/event-readme.template.md`),
 the packing list and itinerary where they exist, and short
-confirmations as decisions land ("Date's set — Saturday the 17th;
-I moved the bonfire to planned"). Nothing about the planning is
+confirmations as decisions land ("Date's set — Saturday,
+October 17; I moved the bonfire to planned"). Nothing about the planning is
 final until the day happens; present plans as plans.
 
 ## Boundaries
