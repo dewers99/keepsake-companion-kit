@@ -1,6 +1,6 @@
 # journal-core skill
 
-**Version:** 1.1.0
+**Version:** 1.1.1
 **Description:** The journal's store and its discipline — the `keepsake.json` record, the event lifecycle, folders and logs, the visibility tiers, and the write rules every other module works under.
 
 ## When to use

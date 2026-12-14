@@ -1,6 +1,6 @@
 # event-planning skill
 
-**Version:** 1.1.0
+**Version:** 1.1.1
 **Description:** The front half of an event's life — shaping a gathering, trip, outing, or milestone in the journal before it happens, with its people, place, packing, and plan.
 
 ## When to use

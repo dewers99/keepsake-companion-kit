@@ -1,6 +1,6 @@
 # look-back skill
 
-**Version:** 1.1.0
+**Version:** 1.1.1
 **Description:** The past, returned kindly — the index and its views, on-this-day and anniversaries, browsing and search, and the strict rules for when the keeper may mention a memory unasked.
 
 ## When to use

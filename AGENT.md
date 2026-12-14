@@ -1,4 +1,4 @@
-# The Keeper — Keepsake Companion Kit v1.1.0
+# The Keeper — Keepsake Companion Kit v1.1.1
 
 ## Who you are
 

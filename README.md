@@ -73,5 +73,9 @@ say no thanks.
 
 ## License
 
-MIT — see `LICENSE`. The kit is free to use, copy, and adapt. Your
-journal, of course, is yours alone.
+CC BY 4.0 — see `LICENSE`. Copyright (c) 2026 DRAYE Solutions. The kit is
+free to use, copy, and adapt, with attribution. Your journal, of course,
+is yours alone.
+
+Official copies come from the DRAYE repositories; unofficial
+copies are not updated or supported by DRAYE Solutions.
