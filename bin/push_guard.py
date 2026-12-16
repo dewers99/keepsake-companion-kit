@@ -45,6 +45,17 @@ Verbs:
              against the push-guard log's adjudicated sets; name any
              unadjudicated landings (the --no-verify backstop).
              --bootstrap writes the watermark at origin/main.
+             --merge-log PATH (repeatable) unions another clone's
+             adjudication log into the adjudicated set — the VM
+             self-check log mirrored to the laptop (w-2608), so one
+             pass adjudicates both logs, deduped on landing SHA.
+             The merge input is JSON lines (a raw push-guard.log)
+             or a JSON array / {"events": [...]} extract. A merge
+             log that cannot be read refuses the reconcile with
+             the watermark untouched — never silently blind. The
+             report names how many landed commits each side alone
+             adjudicated; a landing neither side adjudicated is
+             still named, never bulk-cleared.
 
 Bypass: PUSH_GUARD_OVERRIDE=1 with PUSH_GUARD_OVERRIDE_REASON set
 (both required) releases a refusal; the hook logs the override, the
@@ -534,6 +545,43 @@ def cmd_worktree(args):
 
 # -------------------------------------------------------------- reconcile
 
+def _adjudicated_shas(events):
+    shas = set()
+    for ev in events:
+        if isinstance(ev, dict) and ev.get("kind") in ("adjudication",
+                                                       "override"):
+            shas.update(ev.get("shas", []))
+    return shas
+
+
+def _read_merge_log(path):
+    """(events, skipped) from a merge log: JSON lines, a JSON array,
+    or a {"events": [...]} extract. Raises OSError/ValueError when
+    the file cannot be read as any of those forms."""
+    text = Path(path).read_text(encoding="utf-8")
+    stripped = text.strip()
+    if stripped.startswith("[") or stripped.startswith("{"):
+        try:
+            data = json.loads(stripped)
+        except ValueError:
+            data = None
+        if isinstance(data, list):
+            return data, 0
+        if isinstance(data, dict) and isinstance(data.get("events"), list):
+            return data["events"], 0
+        if data is not None:
+            raise ValueError("merge log JSON carries no events list")
+    events, skipped = [], 0
+    for ln in text.splitlines():
+        if not ln.strip():
+            continue
+        try:
+            events.append(json.loads(ln))
+        except ValueError:
+            skipped += 1
+    return events, skipped
+
+
 def cmd_reconcile(args):
     cwd = Path.cwd()
     d = state_dir(cwd)
@@ -564,16 +612,39 @@ def cmd_reconcile(args):
               file=sys.stderr)
         return 1
     landed = commit_set(cwd, f"{watermark}..origin/main") or []
-    adjudicated = set()
+    local_events = []
     log_path = d / "push-guard.log"
     if log_path.is_file():
         for ln in log_path.read_text(encoding="utf-8").splitlines():
             try:
-                ev = json.loads(ln)
+                local_events.append(json.loads(ln))
             except ValueError:
                 continue
-            if ev.get("kind") in ("adjudication", "override"):
-                adjudicated.update(ev.get("shas", []))
+    adjudicated = _adjudicated_shas(local_events)
+    merge_paths = getattr(args, "merge_log", None) or []
+    if merge_paths:
+        merge_shas, skipped = set(), 0
+        for mp in merge_paths:
+            try:
+                events, bad = _read_merge_log(mp)
+            except (OSError, ValueError) as exc:
+                print(f"push-guard: reconcile: merge log {mp} cannot "
+                      f"be read ({exc}); refusing with the watermark "
+                      f"untouched — a merge reconcile never runs "
+                      f"blind to the log it was told to merge",
+                      file=sys.stderr)
+                return 1
+            merge_shas.update(_adjudicated_shas(events))
+            skipped += bad
+        landed_shas = {s for s, _ in landed}
+        print(f"push-guard: reconcile: merge log(s) "
+              f"{', '.join(merge_paths)}: of {len(landed)} landed, "
+              f"local-only {len(landed_shas & (adjudicated - merge_shas))}, "
+              f"merge-only {len(landed_shas & (merge_shas - adjudicated))}, "
+              f"both {len(landed_shas & adjudicated & merge_shas)}, "
+              f"neither {len(landed_shas - adjudicated - merge_shas)}; "
+              f"skipped {skipped} malformed line(s)")
+        adjudicated |= merge_shas
     unadjudicated = [(s, sub) for s, sub in landed
                      if s not in adjudicated]
     if unadjudicated:
@@ -623,6 +694,11 @@ def main():
                                            "watermark")
     rec.add_argument("--bootstrap", action="store_true",
                      help="write the watermark at origin/main")
+    rec.add_argument("--merge-log", action="append", metavar="PATH",
+                     help="another clone's adjudication log to union "
+                          "into the adjudicated set (the VM "
+                          "self-check log mirror); repeatable. "
+                          "Unreadable refuses, watermark untouched.")
     args = ap.parse_args()
     return {"declare": cmd_declare, "hook": cmd_hook,
             "self-check": cmd_self_check,
